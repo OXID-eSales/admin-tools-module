@@ -9,10 +9,58 @@ jobs:
   admin_tools_module_php83_mysql_80:
     uses: oxid-eSales/github-actions/.github/workflows/universal_workflow_light.yaml@v5
     with:
-      testplan: '~/defaults/7.6.x.yaml,~/defaults/php8.3_mysql8.0_only.yaml,~/admintools.yaml'
-      runs_on: '"ubuntu-latest"'
+      testplan: '~/defaults/7.6.x.yaml,~/defaults/php8.3_mysql8.0_only.yaml,~/admintools.yaml,~/_custom.yaml'
+      runs_on: '"ubuntu-24.04"'
       defaults: 'v5'
       plan_folder: '.github/oxid-esales'
+    secrets:
+      DOCKER_HUB_USER: ${{ secrets.DOCKER_HUB_USER }}
+      DOCKER_HUB_TOKEN: ${{ secrets.DOCKER_HUB_TOKEN }}
+      CACHE_ENDPOINT: ${{ secrets.CACHE_ENDPOINT }}
+      CACHE_ACCESS_KEY: ${{ secrets.CACHE_ACCESS_KEY }}
+      CACHE_SECRET_KEY: ${{ secrets.CACHE_SECRET_KEY }}
+      enterprise_github_token: ${{ secrets.enterprise_github_token }}
+      SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+      SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+
+  admin_tools_module_php83_mysql_80_graphql_base_7_7_beta:
+    uses: oxid-eSales/github-actions/.github/workflows/universal_workflow_light.yaml@v5
+    with:
+      testplan: '~/defaults/7.6.x.yaml,~/defaults/php8.3_mysql8.0_only.yaml,~/admintools.yaml,~/_custom.yaml'
+      runs_on: '"ubuntu-24.04"'
+      defaults: 'v5'
+      plan_folder: '.github/oxid-esales'
+      custom_testplan_yaml: |
+        global:
+          title: 'graphql-base-beta-{{ .Github.EventName }}-{{ .Github.RefName }}'
+        init:
+          cache:
+            # Separate testplan cache, otherwise the 7.6 job of the same run may win
+            # the shared default cache key and this job loses its _custom.yaml
+            name: 'graphql-base-beta-{{ .Github.EventName }}-{{ .Github.RefName }}-testplan-{{ .Env.GITHUB_REPOSITORY_ID }}-{{ .Github.SHA }}-{{ .Github.RunID }}'
+        install:
+          composer:
+            transform: |
+              {
+                "require": {
+                  "oxid-esales/oxideshop-ce": "{{ .Data.install.composer.dev_ref }}",
+                  "oxid-esales/twig-component": "{{ .Data.install.composer.dev_ref }}",
+                  "oxid-esales/twig-admin-theme": "{{ .Data.install.composer.dev_ref }}",
+                  "oxid-esales/apex-theme": "{{ .Data.install.composer.dev_ref }}",
+                  "oxid-esales/developer-tools": "{{ .Data.install.composer.dev_ref }}",
+                  "oxid-esales/graphql-base": "dev-b-7.7.x-beta"
+                },
+                "autoload-dev":{
+                  "psr-4": {
+                    "OxidEsales\\EshopCommunity\\Tests\\": "./vendor/oxid-esales/oxideshop-ce/tests"
+                  }
+                }
+              }
+        sonarcloud:
+          matrix:
+            testplan: 'skip'
+        finish:
+          slack_title: 'Module Admin tools with graphql-base beta ({{ .Github.EventName }}-{{ .Github.RefName }}) by {{ .Github.Actor }}'
     secrets:
       DOCKER_HUB_USER: ${{ secrets.DOCKER_HUB_USER }}
       DOCKER_HUB_TOKEN: ${{ secrets.DOCKER_HUB_TOKEN }}

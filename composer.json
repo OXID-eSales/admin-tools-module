@@ -39,11 +39,11 @@
         "oxid-esales/codeception-modules": "dev-b-7.6.x",
         "oxid-esales/codeception-page-objects": "dev-b-7.6.x",
         "oxid-esales/apex-theme": "dev-b-7.6.x",
-        "oxid-esales/graphql-base": "dev-b-7.6.x",
+        "oxid-esales/graphql-base": "dev-b-7.6.x || dev-b-7.7.x-beta",
         "oxid-esales/oxideshop-ce": "dev-b-7.6.x"
     },
     "conflict": {
-        "oxid-esales/oxideshop-ce": "<7.6"
+        "oxid-esales/oxideshop-ce": "<7.6 || >=7.7"
     },
     "autoload": {
         "psr-4": {
